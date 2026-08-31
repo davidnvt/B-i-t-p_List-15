@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bài Tập Từ Vựng - Academic Word List</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --ledger: #16342a;
+    --ledger-deep: #0f241c;
+    --paper: #f4efe1;
+    --paper-soft: #ece4cf;
+    --ink: #1d2f2a;
+    --ink-soft: #4a5c53;
+    --gold: #c9a227;
+    --gold-soft: #e3c766;
+    --red-stamp: #8a3b2f;
+    --ok: #2f6b45;
+    --ok-soft: #e4f1e6;
+    --bad: #a13f31;
+    --bad-soft: #fbe6e1;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(ellipse at top, #1f4a3b 0%, var(--ledger) 55%, var(--ledger-deep) 100%);
+    padding:28px 14px 60px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .wrap{ width:100%; max-width:680px; }
+
+  .author-line{
+    text-align:center;
+    margin-bottom:12px;
+    font-size:14px;
+  }
+  .author-line a{
+    color:var(--gold);
+    text-decoration:none;
+    font-weight:600;
+    border-bottom:1px solid transparent;
+    transition:border-color 0.2s;
+  }
+  .author-line a:hover{
+    border-bottom-color:var(--gold);
+  }
+
+  header{ text-align:center; margin-bottom:16px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--gold-soft);
+  }
+  h1{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:28px;
+    color:var(--paper);
+    margin:6px 0 4px;
+  }
+  .subhead{
+    color:var(--paper-soft);
+    opacity:.75;
+    font-size:13.5px;
+    margin:0;
+  }
+
+  .tab-nav{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin:18px 0 18px;
+  }
+  .tab-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.03em;
+    color:var(--paper);
+    background:rgba(244,239,225,.08);
+    border:1.5px solid var(--gold);
+    padding:8px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all .2s;
+  }
+  .tab-btn:hover{ background:rgba(244,239,225,.16); }
+  .tab-btn.active{
+    background:linear-gradient(180deg, var(--gold-soft), var(--gold));
+    color:var(--ledger-deep);
+    box-shadow:0 6px 16px rgba(201,162,39,.4);
+  }
+  .tab-content{ display:none; }
+  .tab-content.active{ display:block; }
+
+  .bank-panel{
+    position:sticky;
+    top:10px;
+    z-index:50;
+    background:var(--paper);
+    border-radius:16px;
+    padding:16px 16px 14px;
+    box-shadow:0 16px 34px rgba(0,0,0,.35);
+    border:1.5px solid var(--gold);
+    margin-bottom:18px;
+  }
+  .bank-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--red-stamp);
+    text-align:center;
+    margin-bottom:10px;
+    opacity:.85;
+  }
+  .bank{
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    justify-content:center;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:13.5px;
+    color:var(--ink);
+    background:linear-gradient(180deg, #fff, var(--paper-soft));
+    border:1.5px solid var(--gold);
+    padding:7px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    user-select:none;
+    transition:transform .15s, box-shadow .15s, background .2s, opacity .2s;
+    box-shadow:0 2px 4px rgba(0,0,0,.12);
+  }
+  .chip:hover{ transform:translateY(-2px); box-shadow:0 6px 12px rgba(0,0,0,.18); }
+  .chip .spk{ font-size:12px; opacity:.6; }
+  .chip.selected{
+    background:linear-gradient(180deg, var(--gold-soft), var(--gold));
+    color:#3a2a05;
+    border-color:var(--red-stamp);
+    transform:scale(1.06);
+    box-shadow:0 6px 14px rgba(201,162,39,.5);
+  }
+  .chip.used{
+    opacity:.32;
+    cursor:not-allowed;
+    transform:none;
+    box-shadow:none;
+    background:#d8d2bf;
+    border-color:#bbb397;
+  }
+
+  .score-board{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .score-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:14px;
+    color:var(--ledger-deep);
+    background:var(--gold-soft);
+    border:1.5px solid var(--gold);
+    padding:8px 20px;
+    border-radius:999px;
+    box-shadow:0 6px 16px rgba(0,0,0,.25);
+  }
+  .score-pill b{ color:var(--red-stamp); font-size:16px; }
+  .reset-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--paper);
+    background:rgba(244,239,225,.1);
+    border:1px solid rgba(244,239,225,.35);
+    padding:8px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .2s;
+  }
+  .reset-btn:hover{ background:rgba(244,239,225,.2); }
+  .hint-note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--paper-soft);
+    opacity:.6;
+    text-align:center;
+    margin:-8px 0 14px;
+  }
+
+  .sentence{
+    background:var(--paper);
+    border-radius:14px;
+    padding:18px 20px;
+    margin-bottom:14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.28);
+    border-left:5px solid var(--gold);
+    position:relative;
+    transition:border-color .3s;
+    background-image:
+      repeating-linear-gradient(180deg, transparent, transparent 26px, rgba(29,47,42,.05) 27px);
+  }
+  .sentence.done{ border-left-color:var(--ok); }
+
+  .sentence-index{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--red-stamp);
+    font-weight:600;
+    margin-right:6px;
+  }
+  .sentence-text{
+    font-size:15.5px;
+    line-height:1.75;
+    color:var(--ink);
+  }
+  .pos-tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    color:var(--red-stamp);
+    border:1px solid var(--red-stamp);
+    border-radius:999px;
+    padding:1px 7px;
+    margin-left:8px;
+    opacity:.8;
+    vertical-align:middle;
+  }
+
+  .drop-zone{
+    display:inline-block;
+    min-width:118px;
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:700;
+    color:var(--ink-soft);
+    border-bottom:2.5px dashed var(--gold);
+    padding:2px 8px;
+    margin:0 3px;
+    border-radius:4px;
+    transition:all .2s;
+    cursor:pointer;
+    background:rgba(201,162,39,.08);
+  }
+  .drop-zone.hover{ background:rgba(201,162,39,.22); }
+  .drop-zone.correct{
+    color:var(--ok);
+    border-bottom-color:var(--ok);
+    background:var(--ok-soft);
+    cursor:pointer;
+  }
+  .drop-zone.wrong{
+    color:var(--bad);
+    border-bottom-color:var(--bad);
+    background:var(--bad-soft);
+    animation:shake .4s ease;
+  }
+
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-6px); }
+    75%{ transform:translateX(6px); }
+  }
+
+  .detail{
+    display:none;
+    margin-top:12px;
+    padding:13px 15px;
+    background:#fbf7ea;
+    border-left:3.5px solid var(--red-stamp);
+    border-radius:10px;
+    font-size:13.5px;
+    line-height:1.65;
+    animation:fadeSlide .4s ease;
+  }
+  .detail.show{ display:block; }
+  @keyframes fadeSlide{
+    0%{ opacity:0; transform:translateY(-6px); }
+    100%{ opacity:1; transform:translateY(0); }
+  }
+  .detail .row{ margin-top:3px; }
+  .detail .row:first-child{ margin-top:0; }
+  .detail .lbl{
+    font-weight:700;
+    color:var(--red-stamp);
+    display:inline-block;
+    min-width:78px;
+    font-size:12px;
+  }
+  .detail .ipa-v{
+    font-family:'IBM Plex Mono', monospace;
+    background:var(--paper-soft);
+    padding:1px 9px;
+    border-radius:10px;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .detail .mean{ color:var(--ok); font-weight:600; }
+  .detail .root-tag{ color:#6b4fa0; }
+  .detail .trans{
+    font-style:italic;
+    background:var(--paper-soft);
+    padding:3px 10px;
+    border-radius:8px;
+    display:inline-block;
+    color:var(--ink);
+  }
+
+  .toast-msg{
+    position:fixed;
+    bottom:26px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--ledger-deep);
+    color:var(--paper);
+    padding:14px 30px;
+    border-radius:999px;
+    box-shadow:0 12px 34px rgba(0,0,0,.4);
+    font-family:'Playfair Display', serif;
+    font-weight:600;
+    font-size:16px;
+    border:1.5px solid var(--gold);
+    z-index:9999;
+    opacity:0;
+    transition:opacity .35s;
+    text-align:center;
+    max-width:90%;
+  }
+
+  @media (max-width:480px){
+    h1{ font-size:23px; }
+    .sentence-text{ font-size:14.5px; }
+    .drop-zone{ min-width:96px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="author-line">
+    <a href="https://web.facebook.com/nvtielts/?_rdc=1&_rdr#" target="_blank">Nguyễn Văn Thắng</a>
+  </div>
+
+  <header>
+    <div class="eyebrow">Sổ tay từ vựng · Academic Word List</div>
+    <h1>Bài Tập Điền Từ</h1>
+    <p class="subhead">Chạm vào từ để nghe phát âm &amp; chọn, rồi chạm vào chỗ trống phù hợp</p>
+  </header>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="tab1">Thẻ 1 · Từ vựng cơ bản</button>
+    <button class="tab-btn" data-tab="tab2">Thẻ 2 · Ngữ cảnh mở rộng</button>
+    <button class="tab-btn" data-tab="tab3">Thẻ 3 · Ứng dụng thực tế</button>
+  </div>
+
+  <div id="tab1" class="tab-content active">
+    <div class="bank-panel"><div class="bank-label">🪙 Ngân hàng từ vựng</div><div class="bank" id="bank-t1"></div></div>
+    <div class="score-board">
+      <div class="score-pill">⭐ Điểm: <b id="score-t1">0</b> / <span id="total-t1">9</span></div>
+      <div class="reset-btn" data-reset="t1">↻ Làm lại</div>
+    </div>
+    <div class="hint-note">🔊 Chạm vào một từ để nghe phát âm</div>
+    <div id="quiz-t1"></div>
+  </div>
+
+  <div id="tab2" class="tab-content">
+    <div class="bank-panel"><div class="bank-label">🪙 Ngân hàng từ vựng</div><div class="bank" id="bank-t2"></div></div>
+    <div class="score-board">
+      <div class="score-pill">⭐ Điểm: <b id="score-t2">0</b> / <span id="total-t2">9</span></div>
+      <div class="reset-btn" data-reset="t2">↻ Làm lại</div>
+    </div>
+    <div class="hint-note">🔊 Chạm vào một từ để nghe phát âm</div>
+    <div id="quiz-t2"></div>
+  </div>
+
+  <div id="tab3" class="tab-content">
+    <div class="bank-panel"><div class="bank-label">🪙 Ngân hàng từ vựng</div><div class="bank" id="bank-t3"></div></div>
+    <div class="score-board">
+      <div class="score-pill">⭐ Điểm: <b id="score-t3">0</b> / <span id="total-t3">9</span></div>
+      <div class="reset-btn" data-reset="t3">↻ Làm lại</div>
+    </div>
+    <div class="hint-note">🔊 Chạm vào một từ để nghe phát âm</div>
+    <div id="quiz-t3"></div>
+  </div>
+</div>
+
+<audio id="snd-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+<audio id="snd-wrong" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+<audio id="snd-win" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
+
+<script>
+// ─── DỮ LIỆU CHUNG ──────────────────────────────────────────
+// Mỗi tab sử dụng cùng 9 từ nhưng với câu khác nhau
+const commonWords = [
+  { word:"approach", pos:"v/n", ipa:"/əˈprəʊtʃ/", meaning:"tiếp cận; phương pháp", root:"ad- + prope → đến gần" },
+  { word:"area", pos:"n", ipa:"/ˈeəriə/", meaning:"khu vực; lĩnh vực", root:"area (khoảng đất trống)" },
+  { word:"assess", pos:"v", ipa:"/əˈses/", meaning:"đánh giá, ước lượng", root:"assidere (ngồi gần)" },
+  { word:"assume", pos:"v", ipa:"/əˈsjuːm/", meaning:"giả định; đảm nhận", root:"ad- + sumere (lấy, nắm)" },
+  { word:"authority", pos:"n", ipa:"/ɔːˈθɒrəti/", meaning:"quyền lực; nhà chức trách", root:"auctoritas (quyền uy)" },
+  { word:"available", pos:"adj", ipa:"/əˈveɪləbl/", meaning:"có sẵn, khả dụng", root:"ad- + valere (có giá trị)" },
+  { word:"concept", pos:"n", ipa:"/ˈkɒnsept/", meaning:"khái niệm, ý tưởng", root:"concipere (tiếp nhận)" },
+  { word:"consist", pos:"v", ipa:"/kənˈsɪst/", meaning:"bao gồm (consist of); cốt ở (consist in)", root:"con- + sistere (đứng cùng)" },
+  { word:"context", pos:"n", ipa:"/ˈkɒntekst/", meaning:"bối cảnh, ngữ cảnh", root:"con- + texere (đan dệt)" }
+];
+
+// ─── CÂU CHO TỪNG TAB ──────────────────────────────────────
+// Tab 1: câu cơ bản
+const sentencesT1 = [
+  { word:"approach", sentence:"We need a new [___] to solving this problem.", trans:"Chúng ta cần một cách tiếp cận mới để giải quyết vấn đề này." },
+  { word:"area", sentence:"She works in the [___] of renewable energy.", trans:"Cô ấy làm việc trong lĩnh vực năng lượng tái tạo." },
+  { word:"assess", sentence:"The teacher will [___] the students' progress.", trans:"Giáo viên sẽ đánh giá sự tiến bộ của học sinh." },
+  { word:"assume", sentence:"I [___] you have already read the email.", trans:"Tôi giả định rằng bạn đã đọc email rồi." },
+  { word:"authority", sentence:"The local [___] is responsible for public safety.", trans:"Chính quyền địa phương chịu trách nhiệm về an toàn công cộng." },
+  { word:"available", sentence:"All the necessary data is [___] online.", trans:"Tất cả dữ liệu cần thiết đều có sẵn trực tuyến." },
+  { word:"concept", sentence:"The [___] of democracy is widely accepted.", trans:"Khái niệm dân chủ được chấp nhận rộng rãi." },
+  { word:"consist", sentence:"The team [___] of experts from different fields.", trans:"Nhóm bao gồm các chuyên gia từ nhiều lĩnh vực khác nhau." },
+  { word:"context", sentence:"You need to understand the [___] of the situation.", trans:"Bạn cần hiểu bối cảnh của tình huống." }
+];
+
+// Tab 2: câu nâng cao hơn
+const sentencesT2 = [
+  { word:"approach", sentence:"The company decided to [___] the market cautiously.", trans:"Công ty quyết định tiếp cận thị trường một cách thận trọng." },
+  { word:"area", sentence:"This [___] of the city is known for its cultural heritage.", trans:"Khu vực này của thành phố nổi tiếng với di sản văn hóa." },
+  { word:"assess", sentence:"It is difficult to [___] the full impact of climate change.", trans:"Thật khó để đánh giá toàn bộ tác động của biến đổi khí hậu." },
+  { word:"assume", sentence:"We cannot simply [___] that the economy will recover quickly.", trans:"Chúng ta không thể chỉ giả định rằng nền kinh tế sẽ phục hồi nhanh chóng." },
+  { word:"authority", sentence:"The report was published by a recognized [___] in the field.", trans:"Báo cáo được xuất bản bởi một cơ quan có thẩm quyền trong lĩnh vực này." },
+  { word:"available", sentence:"Limited information is [___] about the new policy.", trans:"Thông tin hạn chế có sẵn về chính sách mới." },
+  { word:"concept", sentence:"The [___] of sustainability is central to our strategy.", trans:"Khái niệm bền vững là trọng tâm trong chiến lược của chúng tôi." },
+  { word:"consist", sentence:"True happiness [___] in being content with what you have.", trans:"Hạnh phúc thật sự nằm ở việc hài lòng với những gì bạn có." },
+  { word:"context", sentence:"The word has a different meaning in this [___].", trans:"Từ này có nghĩa khác trong ngữ cảnh này." }
+];
+
+// Tab 3: câu ứng dụng thực tế
+const sentencesT3 = [
+  { word:"approach", sentence:"Their [___] to teaching has been widely praised.", trans:"Cách tiếp cận của họ trong giảng dạy đã được khen ngợi rộng rãi." },
+  { word:"area", sentence:"This research covers a wide [___] of topics.", trans:"Nghiên cứu này bao gồm một phạm vi rộng các chủ đề." },
+  { word:"assess", sentence:"We need to [___] the risks before starting the project.", trans:"Chúng tôi cần đánh giá rủi ro trước khi bắt đầu dự án." },
+  { word:"assume", sentence:"The manager will [___] full responsibility for the decision.", trans:"Người quản lý sẽ đảm nhận toàn bộ trách nhiệm cho quyết định." },
+  { word:"authority", sentence:"The government has the [___] to enforce the law.", trans:"Chính phủ có thẩm quyền thi hành pháp luật." },
+  { word:"available", sentence:"More resources should be made [___] for education.", trans:"Nên có thêm nguồn lực sẵn sàng cho giáo dục." },
+  { word:"concept", sentence:"The [___] of time is fundamental in physics.", trans:"Khái niệm thời gian là cơ bản trong vật lý." },
+  { word:"consist", sentence:"The course will [___] of three main modules.", trans:"Khóa học sẽ bao gồm ba mô-đun chính." },
+  { word:"context", sentence:"Let me provide some [___] for the statistics.", trans:"Hãy để tôi cung cấp một số bối cảnh cho số liệu thống kê." }
+];
+
+// ─── TẠO DỮ LIỆU HOÀN CHỈNH CHO MỖI TAB ──────────────────
+function buildData(words, sentences) {
+  return words.map(w => {
+    const s = sentences.find(s => s.word === w.word);
+    return { ...w, sentence: s ? s.sentence : '', trans: s ? s.trans : '' };
+  });
+}
+
+const dataT1 = buildData(commonWords, sentencesT1);
+const dataT2 = buildData(commonWords, sentencesT2);
+const dataT3 = buildData(commonWords, sentencesT3);
+
+// ─── HÀM KHỞI TẠO BÀI TẬP ──────────────────────────────────
+const POS_LABEL = { 'v/n':'ĐT/DT', 'n':'DT', 'v':'ĐT', 'adj':'TT', 'adv':'TT' };
+
+function speak(word){
+  if(!('speechSynthesis' in window)) return;
+  const plain = word.replace(/-/g, ' ');
+  const u = new SpeechSynthesisUtterance(plain);
+  u.lang = 'en-US';
+  u.rate = 0.88;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+
+const sndCorrect = document.getElementById('snd-correct');
+const sndWrong = document.getElementById('snd-wrong');
+const sndWin = document.getElementById('snd-win');
+function play(a){ try{ a.currentTime=0; a.play(); }catch(e){} }
+
+function showToast(msg){
+  const old = document.querySelector('.toast-msg');
+  if(old) old.remove();
+  const div = document.createElement('div');
+  div.className = 'toast-msg';
+  div.textContent = msg;
+  document.body.appendChild(div);
+  requestAnimationFrame(() => div.style.opacity = '1');
+  setTimeout(() => {
+    div.style.opacity = '0';
+    setTimeout(() => div.remove(), 400);
+  }, 4000);
+}
+
+function initExercise(data, key){
+  const bankEl = document.getElementById('bank-' + key);
+  const quizEl = document.getElementById('quiz-' + key);
+  const scoreEl = document.getElementById('score-' + key);
+  const total = data.length;
+  document.getElementById('total-' + key).textContent = total;
+
+  let score = 0, finished = 0, selectedWord = null, selectedChip = null;
+
+  const shuffled = [...data].sort(() => Math.random() - 0.5);
+  shuffled.forEach(item => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.dataset.word = item.word;
+    chip.id = 'chip-' + key + '-' + item.word;
+    chip.innerHTML = `<span class="spk">🔊</span><span>${item.word}</span>`;
+    chip.addEventListener('click', () => {
+      speak(item.word);
+      selectChip(chip, item.word);
+    });
+    bankEl.appendChild(chip);
+  });
+
+  function selectChip(chip, word){
+    if(chip.classList.contains('used')) return;
+    if(selectedChip === chip){
+      chip.classList.remove('selected');
+      selectedChip = null; selectedWord = null;
+      return;
+    }
+    if(selectedChip) selectedChip.classList.remove('selected');
+    selectedChip = chip; selectedWord = word;
+    chip.classList.add('selected');
+  }
+
+  data.forEach((item, idx) => {
+    const parts = item.sentence.split('[___]');
+    const div = document.createElement('div');
+    div.className = 'sentence';
+    div.dataset.index = idx;
+
+    const textWrap = document.createElement('div');
+    textWrap.className = 'sentence-text';
+
+    const numSpan = document.createElement('span');
+    numSpan.className = 'sentence-index';
+    numSpan.textContent = (idx+1) + '.';
+    textWrap.appendChild(numSpan);
+    textWrap.appendChild(document.createTextNode(parts[0] + ' '));
+
+    const zone = document.createElement('span');
+    zone.className = 'drop-zone';
+    zone.textContent = '· · · · · ·';
+    zone.dataset.answer = item.word;
+    zone.addEventListener('click', () => handleDrop(zone, idx));
+    textWrap.appendChild(zone);
+
+    textWrap.appendChild(document.createTextNode(' ' + parts[1]));
+
+    const tag = document.createElement('span');
+    tag.className = 'pos-tag';
+    tag.textContent = POS_LABEL[item.pos] || item.pos.toUpperCase();
+    textWrap.appendChild(tag);
+
+    div.appendChild(textWrap);
+
+    const detail = document.createElement('div');
+    detail.className = 'detail';
+    detail.id = 'detail-' + key + '-' + idx;
+    detail.innerHTML = `
+      <div class="row"><span class="lbl">🔊 IPA:</span> <span class="ipa-v" id="ipa-${key}-${idx}">${item.ipa}</span></div>
+      <div class="row"><span class="lbl">📖 Nghĩa:</span> <span class="mean">${item.meaning}</span></div>
+      <div class="row"><span class="lbl">🌳 Họ từ:</span> <span class="root-tag">${item.root}</span></div>
+      <div class="row"><span class="lbl">🌐 Dịch câu:</span> <span class="trans">${item.trans}</span></div>
+    `;
+    div.appendChild(detail);
+    quizEl.appendChild(div);
+
+    detail.querySelector('.ipa-v').addEventListener('click', () => speak(item.word));
+  });
+
+  function handleDrop(zone, idx){
+    const correct = zone.dataset.answer;
+    if(zone.classList.contains('correct')){
+      speak(correct);
+      return;
+    }
+    if(!selectedWord){
+      zone.classList.add('hover');
+      setTimeout(() => zone.classList.remove('hover'), 250);
+      return;
+    }
+    const chip = selectedChip;
+    const word = selectedWord;
+
+    if(word === correct){
+      zone.textContent = word;
+      zone.className = 'drop-zone correct';
+      chip.classList.remove('selected');
+      chip.classList.add('used');
+      play(sndCorrect);
+      document.getElementById('detail-' + key + '-' + idx).classList.add('show');
+      zone.closest('.sentence').classList.add('done');
+      score++; finished++;
+      scoreEl.textContent = score;
+      if(finished === total){
+        setTimeout(() => {
+          play(sndWin);
+          showToast('🎉 Xuất sắc! Bạn đã hoàn thành thẻ này!');
+        }, 400);
+      }
+    } else {
+      zone.textContent = word;
+      zone.classList.add('wrong');
+      play(sndWrong);
+      setTimeout(() => {
+        zone.classList.remove('wrong');
+        zone.textContent = '· · · · · ·';
+      }, 800);
+    }
+    selectedChip = null; selectedWord = null;
+  }
+
+  document.querySelector(`[data-reset="${key}"]`).addEventListener('click', () => {
+    bankEl.innerHTML = ''; quizEl.innerHTML = '';
+    score = 0; finished = 0; selectedWord = null; selectedChip = null;
+    scoreEl.textContent = '0';
+    initExercise(data, key);
+  });
+}
+
+initExercise(dataT1, 't1');
+initExercise(dataT2, 't2');
+initExercise(dataT3, 't3');
+
+// ── tabs ──
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById(this.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
